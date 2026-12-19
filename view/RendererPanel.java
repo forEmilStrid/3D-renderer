@@ -6,42 +6,46 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
 import java.lang.Math;
 
-import model.Vector3D;
 
 public class RendererPanel extends JPanel {
 
   private static final double dotRadius = 3.0;
   private static final double cameraDistance = 1.5;
-  private static final double focalLength = 100.0;
   private static final double dTheta = Math.PI / 1000.0;
 
-  private double theta = 0.0;
+  double cx;
+  double cy;
 
   BufferedImage renderImage;
   Graphics2D imageGraphics;
-  List<Vector3D> vertices;
-  List<int[]> faces;
+  double[][] vertices = {
+    {0.5, 0.5, 0.5}, {-0.5, 0.5, 0.5},
+    {0.5, -0.5, 0.5}, {0.5, 0.5, -0.5},
+    {-0.5, -0.5, 0.5}, {-0.5, 0.5, -0.5},
+    {0.5, -0.5, -0.5}, {-0.5, -0.5, -0.5}
+  };
+  int[][] faces = {{0, 1, 4, 2}, {3, 5, 7, 6}};
+  double scale;
 
   Timer timer = new Timer(1000/60, new ActionListener() {
     @Override
     public void actionPerformed(ActionEvent arg0) {
-      for (Vector3D v : vertices) {
-        double prevVx = v.x;
-        v.x = Math.cos(dTheta) * v.x + Math.sin(dTheta) * v.z;
-        v.z = Math.cos(dTheta) * v.z - Math.sin(dTheta) * prevVx;
+      for (double[] v : vertices) {
+
+        double newX = Math.cos(dTheta) * v[0] + Math.sin(dTheta) * v[2];
+        double newY = Math.cos(dTheta) * v[2] - Math.sin(dTheta) * v[0];
+
+        v[0] = newX;
+        v[2] = newY;
       }
       repaint();
-      System.out.println("Frame update! theta = " + theta);
     }
   });
 
@@ -55,28 +59,11 @@ public class RendererPanel extends JPanel {
 
     imageGraphics = renderImage.createGraphics();
     
-    vertices = new ArrayList<>();
-    faces = new ArrayList<>();
-
-    Vector3D v1 = new Vector3D(0.5, 0.5, 0.5);
-    Vector3D v2 = new Vector3D(-0.5, 0.5, 0.5);
-    Vector3D v3 = new Vector3D(0.5, -0.5, 0.5);
-    Vector3D v4 = new Vector3D(0.5, 0.5, -0.5);
-    Vector3D v5 = new Vector3D(-0.5, -0.5, 0.5);
-    Vector3D v6 = new Vector3D(-0.5, 0.5, -0.5);
-    Vector3D v7 = new Vector3D(0.5, -0.5, -0.5);
-    Vector3D v8 = new Vector3D(-0.5, -0.5, -0.5);
-
-    vertices.add(v1);
-    vertices.add(v2);
-    vertices.add(v3);
-    vertices.add(v4);
-    vertices.add(v5);
-    vertices.add(v6);
-    vertices.add(v7);
-    vertices.add(v8);
-
+    scale = Math.min(renderImage.getWidth() / 2.0, renderImage.getHeight() / 2.0);
+    cx = renderImage.getWidth() / 2.0;
+    cy = renderImage.getHeight() / 2.0;
   }
+
 
   @Override
   protected void paintComponent(Graphics g) {
@@ -84,23 +71,41 @@ public class RendererPanel extends JPanel {
 
     imageGraphics.setColor(Color.WHITE);
     imageGraphics.fillRect(0, 0, renderImage.getWidth(), renderImage.getHeight());
-
-    double cx = renderImage.getWidth() / 2.0;
-    double cy = renderImage.getHeight() / 2.0;
-
     imageGraphics.setColor(Color.BLACK);
-    for (Vector3D v : vertices) {
-      double z = v.z + cameraDistance;
 
+    for (int[] f : faces) {
+      System.out.println("new face");
 
-      double scale = renderImage.getWidth() / 2.0;
-      double canvasX = cx + (v.x / z) * scale;
-      double canvasY = cy + (v.y / z) * scale;
-      imageGraphics.draw(new Ellipse2D.Double(canvasX - dotRadius, canvasY - dotRadius, dotRadius * 2, dotRadius * 2));
+      for (int i = 0; i < f.length; i++) {
 
+        double[] beginVertex = vertices[f[i]];
+        double[] endVertex = vertices[f[(i+1) % f.length]];
 
+        drawLine(toScreen(project(beginVertex)), toScreen(project(endVertex)));
+      }
     }
 
     g.drawImage(renderImage, 0, 0, this);
   }
+
+  double[] project(double[] v) {
+    double camZ = v[2] + cameraDistance;
+    return new double[] {
+      v[0] / camZ,
+      v[1] / camZ
+    };
+  }
+
+  double[] toScreen(double[] v) {
+    return new double[] {
+      cx + v[0] * scale,
+      cx + v[1] * scale
+    };
+  }
+
+  void drawLine(double[] v1, double[] v2) {
+    imageGraphics.drawLine((int) v1[0], (int) v1[1], (int) v2[0], (int) v2[1]);
+  }
+
+
 }
