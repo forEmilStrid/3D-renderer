@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
@@ -19,9 +20,13 @@ public class RendererPanel extends JPanel {
   private static final double dotRadius = 3.0;
   private static final double cameraDistance = 1.5;
   private static final double dTheta = Math.PI / 1000.0;
+  private static final Color backGroundColor = Color.BLACK;
+  private static final Color lineColor = Color.GREEN;
 
   double cx;
   double cy;
+
+  double theta = 0.0;
 
   BufferedImage renderImage;
   Graphics2D imageGraphics;
@@ -31,20 +36,13 @@ public class RendererPanel extends JPanel {
     {-0.5, -0.5, 0.5}, {-0.5, 0.5, -0.5},
     {0.5, -0.5, -0.5}, {-0.5, -0.5, -0.5}
   };
-  int[][] faces = {{0, 1, 4, 2}, {3, 5, 7, 6}};
+  int[][] faces = {{0, 1, 4, 2}, {3, 5, 7, 6}, {0, 1, 5, 3}, {2, 4, 7, 6}, {0, 2, 6, 3}, {1, 4, 7, 5}};
   double scale;
 
   Timer timer = new Timer(1000/60, new ActionListener() {
     @Override
     public void actionPerformed(ActionEvent arg0) {
-      for (double[] v : vertices) {
-
-        double newX = Math.cos(dTheta) * v[0] + Math.sin(dTheta) * v[2];
-        double newY = Math.cos(dTheta) * v[2] - Math.sin(dTheta) * v[0];
-
-        v[0] = newX;
-        v[2] = newY;
-      }
+      theta += dTheta;
       repaint();
     }
   });
@@ -58,6 +56,7 @@ public class RendererPanel extends JPanel {
     setPreferredSize(new Dimension(renderImage.getWidth(), renderImage.getHeight()));
 
     imageGraphics = renderImage.createGraphics();
+    imageGraphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     
     scale = Math.min(renderImage.getWidth() / 2.0, renderImage.getHeight() / 2.0);
     cx = renderImage.getWidth() / 2.0;
@@ -69,9 +68,9 @@ public class RendererPanel extends JPanel {
   protected void paintComponent(Graphics g) {
     super.paintComponent(g);
 
-    imageGraphics.setColor(Color.WHITE);
+    imageGraphics.setColor(backGroundColor);
     imageGraphics.fillRect(0, 0, renderImage.getWidth(), renderImage.getHeight());
-    imageGraphics.setColor(Color.BLACK);
+    imageGraphics.setColor(lineColor);
 
     for (int[] f : faces) {
       System.out.println("new face");
@@ -81,7 +80,7 @@ public class RendererPanel extends JPanel {
         double[] beginVertex = vertices[f[i]];
         double[] endVertex = vertices[f[(i+1) % f.length]];
 
-        drawLine(toScreen(project(beginVertex)), toScreen(project(endVertex)));
+        drawLine(toScreen(project(rotate(beginVertex, theta))), toScreen(project(rotate(endVertex, theta))));
       }
     }
 
@@ -104,8 +103,18 @@ public class RendererPanel extends JPanel {
   }
 
   void drawLine(double[] v1, double[] v2) {
-    imageGraphics.drawLine((int) v1[0], (int) v1[1], (int) v2[0], (int) v2[1]);
+    int x1 = (int) Math.round(v1[0]);
+    int y1 = (int) Math.round(v1[1]);
+    int x2 = (int) Math.round(v2[0]);
+    int y2 = (int) Math.round(v2[1]);
+    imageGraphics.drawLine(x1, y1, x2, y2);
   }
 
-
+  double[] rotate(double[] v, double theta) {
+    return new double[] {
+      Math.cos(theta) * v[0] + Math.sin(theta) * v[2],
+      v[1],
+      Math.cos(theta) * v[2] - Math.sin(theta) * v[0]
+    };
+  }
 }
