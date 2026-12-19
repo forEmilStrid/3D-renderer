@@ -18,8 +18,8 @@ import java.lang.Math;
 public class RendererPanel extends JPanel {
 
   private static final double dotRadius = 3.0;
-  private static final double cameraDistance = 1.5;
-  private static final double dTheta = Math.PI / 1000.0;
+  private static final double cameraDistance = 3.0;
+  private static final double dTheta = Math.PI / 100.0;
   private static final Color backGroundColor = Color.BLACK;
   private static final Color lineColor = Color.GREEN;
 
@@ -30,14 +30,17 @@ public class RendererPanel extends JPanel {
 
   BufferedImage renderImage;
   Graphics2D imageGraphics;
+  double scale;
+
   double[][] vertices = {
     {0.5, 0.5, 0.5}, {-0.5, 0.5, 0.5},
     {0.5, -0.5, 0.5}, {0.5, 0.5, -0.5},
     {-0.5, -0.5, 0.5}, {-0.5, 0.5, -0.5},
     {0.5, -0.5, -0.5}, {-0.5, -0.5, -0.5}
   };
-  int[][] faces = {{0, 1, 4, 2}, {3, 5, 7, 6}, {0, 1, 5, 3}, {2, 4, 7, 6}, {0, 2, 6, 3}, {1, 4, 7, 5}};
-  double scale;
+  int[][] faces = {
+    {0, 1, 4, 2}, {3, 5, 7, 6}, {0, 1, 5, 3}, 
+    {2, 4, 7, 6}, {0, 2, 6, 3}, {1, 4, 7, 5}};
 
   Timer timer = new Timer(1000/60, new ActionListener() {
     @Override
@@ -56,7 +59,14 @@ public class RendererPanel extends JPanel {
     setPreferredSize(new Dimension(renderImage.getWidth(), renderImage.getHeight()));
 
     imageGraphics = renderImage.createGraphics();
+    imageGraphics.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
     imageGraphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING, RenderingHints.VALUE_COLOR_RENDER_QUALITY);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_DITHERING, RenderingHints.VALUE_DITHER_ENABLE);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
     
     scale = Math.min(renderImage.getWidth() / 2.0, renderImage.getHeight() / 2.0);
     cx = renderImage.getWidth() / 2.0;
@@ -81,6 +91,9 @@ public class RendererPanel extends JPanel {
         double[] endVertex = vertices[f[(i+1) % f.length]];
 
         drawLine(toScreen(project(rotate(beginVertex, theta))), toScreen(project(rotate(endVertex, theta))));
+
+        drawLine(toScreen(project(translate(rotate(beginVertex, theta), 2.5, -1.0, 2.0))), 
+                 toScreen(project(translate(rotate(endVertex, theta), 2.5, -1.0, 2.0))));
       }
     }
 
@@ -115,6 +128,22 @@ public class RendererPanel extends JPanel {
       Math.cos(theta) * v[0] + Math.sin(theta) * v[2],
       v[1],
       Math.cos(theta) * v[2] - Math.sin(theta) * v[0]
+    };
+  }
+
+  double[] translate(double[] v, double dx, double dy, double dz) {
+    return new double[] {
+      v[0] + dx,
+      v[1] + dy,
+      v[2] + dz
+    };
+  }
+
+  double[] cross(double[] v1, double[] v2) {
+    return new double[] {
+      v1[1] * v2[2] - v1[2] * v2[1],
+      v1[2] * v2[0] - v1[0] * v2[2],
+      v1[0] * v2[1] - v1[1] * v2[0]
     };
   }
 }
