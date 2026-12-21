@@ -7,6 +7,12 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 
 import javax.swing.JPanel;
@@ -19,14 +25,16 @@ public class RendererPanel extends JPanel {
 
   private static final double dotRadius = 3.0;
   private static final double cameraDistance = 3.0;
-  private static final double dTheta = Math.PI / 100.0;
+  private static final double dObjectTheta = Math.PI / 100.0;
   private static final Color backGroundColor = Color.BLACK;
   private static final Color lineColor = Color.GREEN;
 
   double cx;
   double cy;
 
-  double theta = 0.0;
+  double objectTheta = 0.0;
+  double[] cameraOffset = {0.0, 0.0, 0.0};
+  double camTheta = 0.0;
 
   BufferedImage renderImage;
   Graphics2D imageGraphics;
@@ -45,7 +53,7 @@ public class RendererPanel extends JPanel {
   Timer timer = new Timer(1000/60, new ActionListener() {
     @Override
     public void actionPerformed(ActionEvent arg0) {
-      theta += dTheta;
+      objectTheta += dObjectTheta;
       repaint();
     }
   });
@@ -71,6 +79,48 @@ public class RendererPanel extends JPanel {
     scale = Math.min(renderImage.getWidth() / 2.0, renderImage.getHeight() / 2.0);
     cx = renderImage.getWidth() / 2.0;
     cy = renderImage.getHeight() / 2.0;
+
+
+    addMouseListener(new MouseAdapter() {
+      Point2D lastPos = null;
+      @Override
+      public void mousePressed(MouseEvent e) {
+        
+        Point2D currPoint = e.getPoint();
+
+        if (lastPos != null) {
+          
+        }
+      }
+    });
+
+    addKeyListener(new KeyListener() {
+
+      @Override
+      public void keyPressed(KeyEvent e) {
+        switch (e.getKeyCode()) {
+          case KeyEvent.VK_A:
+            cameraOffset[0] += 0.1;
+            break;
+          case KeyEvent.VK_D:
+            cameraOffset[0] -= 0.1;
+            break;
+          default:
+            break;
+        }
+      }
+
+      @Override
+      public void keyReleased(KeyEvent e) {
+        
+      }
+
+      @Override
+      public void keyTyped(KeyEvent e) {
+        
+      }
+      
+    });
   }
 
 
@@ -81,19 +131,18 @@ public class RendererPanel extends JPanel {
     imageGraphics.setColor(backGroundColor);
     imageGraphics.fillRect(0, 0, renderImage.getWidth(), renderImage.getHeight());
     imageGraphics.setColor(lineColor);
-
+    System.out.println(cameraOffset[0]);
     for (int[] f : faces) {
-      System.out.println("new face");
 
       for (int i = 0; i < f.length; i++) {
 
         double[] beginVertex = vertices[f[i]];
         double[] endVertex = vertices[f[(i+1) % f.length]];
 
-        drawLine(toScreen(project(rotate(beginVertex, theta))), toScreen(project(rotate(endVertex, theta))));
-
-        drawLine(toScreen(project(translate(rotate(beginVertex, theta), 2.5, -1.0, 2.0))), 
-                 toScreen(project(translate(rotate(endVertex, theta), 2.5, -1.0, 2.0))));
+        drawLine(toScreen(project(translate(rotateY(beginVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))), toScreen(project(translate(rotateY(endVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))));
+        
+        drawLine(toScreen(project(translate(translate(rotateY(beginVertex, objectTheta), 2.5, -1.0, 2.0), cameraOffset[0], cameraOffset[1], cameraOffset[2]))), 
+                 toScreen(project(translate(translate(rotateY(endVertex, objectTheta), 2.5, -1.0, 2.0), cameraOffset[0], cameraOffset[1], cameraOffset[2]))));
       }
     }
 
@@ -123,13 +172,22 @@ public class RendererPanel extends JPanel {
     imageGraphics.drawLine(x1, y1, x2, y2);
   }
 
-  double[] rotate(double[] v, double theta) {
+  double[] rotateY(double[] v, double objectTheta) {
     return new double[] {
-      Math.cos(theta) * v[0] + Math.sin(theta) * v[2],
+      Math.cos(objectTheta) * v[0] + Math.sin(objectTheta) * v[2],
       v[1],
-      Math.cos(theta) * v[2] - Math.sin(theta) * v[0]
+      Math.cos(objectTheta) * v[2] - Math.sin(objectTheta) * v[0]
     };
   }
+
+
+  /* TODO
+  double[] rotateX(double[] v, double objectTheta) {
+    return new double[] {
+
+    };
+  }
+  */
 
   double[] translate(double[] v, double dx, double dy, double dz) {
     return new double[] {
