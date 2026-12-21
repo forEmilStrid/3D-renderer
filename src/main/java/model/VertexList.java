@@ -1,4 +1,6 @@
-package src.main.java.model;
+package model;
+
+import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 
 public class VertexList {
   private DoubleArrayList vertexList;
@@ -11,7 +13,7 @@ public class VertexList {
 
   public void removeVertex(int idx) {
     for (int i = 0; i <= 2; i++) {
-      vertexList.remove(idx * 3 + i);
+      vertexList.removeDouble(idx * 3 + i);
     }
   } 
 
