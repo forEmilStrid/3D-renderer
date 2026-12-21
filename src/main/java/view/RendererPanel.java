@@ -1,4 +1,4 @@
-package view;
+package src.main.java.view;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -64,7 +64,7 @@ public class RendererPanel extends JPanel {
 
     setFocusable(true);
     setBackground(Color.BLACK);
-    setPreferredSize(new Dimension(renderImage.getWidth(), renderImage.getHeight()));
+    setPreferredSize(new Dimension(width, height));
 
     imageGraphics = renderImage.createGraphics();
     imageGraphics.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
@@ -76,9 +76,9 @@ public class RendererPanel extends JPanel {
     imageGraphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
     imageGraphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
     
-    scale = Math.min(renderImage.getWidth() / 2.0, renderImage.getHeight() / 2.0);
-    cx = renderImage.getWidth() / 2.0;
-    cy = renderImage.getHeight() / 2.0;
+    scale = Math.min(width / 2.0, height / 2.0);
+    cx = width / 2.0;
+    cy = height / 2.0;
 
 
     addMouseListener(new MouseAdapter() {
@@ -131,7 +131,7 @@ public class RendererPanel extends JPanel {
     imageGraphics.setColor(backGroundColor);
     imageGraphics.fillRect(0, 0, renderImage.getWidth(), renderImage.getHeight());
     imageGraphics.setColor(lineColor);
-    System.out.println(cameraOffset[0]);
+    //System.out.println(cameraOffset[0]);
     for (int[] f : faces) {
 
       for (int i = 0; i < f.length; i++) {

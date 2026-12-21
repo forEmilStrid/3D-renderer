@@ -1,4 +1,4 @@
-package view;
+package src.main.java.view;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
