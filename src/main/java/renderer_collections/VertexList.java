@@ -16,17 +16,21 @@ public class VertexList {
     currIndex += 3;
   }
 
-  public void removeVertex(int idx) {
-    //TODO
+  public double[] removeVertex(int idx) {
+    // TODO
+    return new double[] {};
   } 
 
-  public void setAsVertex(double[] vertexOutput, int idx) {
+  public double[] getAsVertex(double[] vertexOutput, int idx) {
+    if (idx < 0) throw new IndexOutOfBoundsException();
     int realIndex = idx * 3;
+    if (realIndex + 2 >= currIndex) throw new IndexOutOfBoundsException();
     if (realIndex < vertexList.length) {
       vertexOutput[0] = vertexList[realIndex];
       vertexOutput[1] = vertexList[realIndex + 1];
       vertexOutput[2] = vertexList[realIndex + 2];
     }
+    return vertexOutput;
   }
 
   @Override
