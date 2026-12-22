@@ -6,6 +6,8 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
+import renderer_collections.VertexList;
+
 
 public class RendererCanvas {
 
@@ -54,8 +56,8 @@ public class RendererCanvas {
 
       for (int i = 0; i < f.length; i++) {
         /*
-        double[] beginVertex = vertices.get(f[i]);
-        double[] endVertex = vertices.get(f[(i+1) % f.length]);
+        double[] beginVertex = vertices.getVertex(f[i]);
+        double[] endVertex = vertices.getVertex(f[(i+1) % f.length]);
 
         drawLine(toScreen(project(translate(rotateY(beginVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))), toScreen(project(translate(rotateY(endVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))));
         
