@@ -1,11 +1,13 @@
 package model;
 
+import renderer_collections.VertexList;
+
 public class Object3D {
 
-  private double[][] vertices;
+  private int[] vertices;
   private double dTheta = 0.0;
 
-  public Object3D(double[][] vertices) {
+  public Object3D(int[] vertices) {
     this.vertices = vertices;
   }
 
@@ -13,11 +15,8 @@ public class Object3D {
     this.dTheta = dTheta;
   }
 
-  public void move(double dx, double dy, double dz) {
-    for (double[] v : vertices) {
-      v[0] += dx;
-      v[1] += dy;
-      v[2] += dz;
-    }
-  }
+  public double getDTheta() {
+    return dTheta;
+  } 
+
 }

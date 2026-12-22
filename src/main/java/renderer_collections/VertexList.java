@@ -16,10 +16,42 @@ public class VertexList {
     currIndex += 3;
   }
 
-  public double[] removeVertex(int idx) {
-    // TODO
-    return new double[] {};
+  public void removeVertex(int idx) {
+    if (idx < 0) throw new IndexOutOfBoundsException();
+    int realIndex = idx * 3;
+    if (realIndex + 2 >= currIndex) throw new IndexOutOfBoundsException();
+    if (currIndex > realIndex + 3) {
+      for (int i = realIndex + 3; i < currIndex; i++) {
+        vertexList[i - 3] = vertexList[i];
+      }
+    }
+    currIndex -= 3;
+    if (vertexList.length > 6 && currIndex <= vertexList.length / 3) {
+      vertexList = Arrays.copyOf(vertexList, vertexList.length / 3);
+    }
   } 
+
+  public double[] removeVertex(double[] vertexOutput, int idx) {
+    if (idx < 0) throw new IndexOutOfBoundsException();
+    int realIndex = idx * 3;
+    if (realIndex + 2 >= currIndex) throw new IndexOutOfBoundsException();
+    if (currIndex > realIndex + 3) {
+      int ctr = 0;
+      for (int i = realIndex + 3; i < currIndex; i++) {
+        if (ctr < 3) {
+          vertexOutput[ctr] = vertexList[i - 3];
+          ctr++;
+        }
+        vertexList[i - 3] = vertexList[i];
+      }
+    }
+    currIndex -= 3;
+    if (vertexList.length > 6 && currIndex <= vertexList.length / 3) {
+      vertexList = Arrays.copyOf(vertexList, vertexList.length / 3);
+    }
+    return vertexOutput;
+  } 
+
 
   public double[] getAsVertex(double[] vertexOutput, int idx) {
     if (idx < 0) throw new IndexOutOfBoundsException();
@@ -31,6 +63,10 @@ public class VertexList {
       vertexOutput[2] = vertexList[realIndex + 2];
     }
     return vertexOutput;
+  }
+
+  double[] getVertices() {
+    return vertexList;
   }
 
   @Override

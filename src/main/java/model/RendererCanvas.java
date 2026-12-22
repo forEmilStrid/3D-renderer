@@ -52,20 +52,39 @@ public class RendererCanvas {
     imageGraphics.fillRect(0, 0, renderImage.getWidth(), renderImage.getHeight());
     imageGraphics.setColor(lineColor);
 
+    double[] beginVertex = new double[3];
+    double[] endVertex = new double[3];
+    double[] projBeginVertex = new double[2];
+    double[] projEndVertex = new double[2];
     for (int[] f : faces) {
 
       for (int i = 0; i < f.length; i++) {
-        /*
-        double[] beginVertex = vertices.getVertex(f[i]);
-        double[] endVertex = vertices.getVertex(f[(i+1) % f.length]);
+        vertices.getAsVertex(beginVertex, f[i]);
+        vertices.getAsVertex(endVertex, f[(i+1) % f.length]);
 
+        VertexUtils.project(projBeginVertex, beginVertex, cameraDistance);
+        VertexUtils.project(projEndVertex, endVertex, cameraDistance);
+
+        VertexUtils.toScreen(projBeginVertex, cx, cy, scale);
+        VertexUtils.toScreen(projEndVertex, cx, cy, scale);
+
+        drawLine(projBeginVertex, projEndVertex);
+        /* 
         drawLine(toScreen(project(translate(rotateY(beginVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))), toScreen(project(translate(rotateY(endVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))));
         
         drawLine(toScreen(project(translate(translate(rotateY(beginVertex, objectTheta), 2.5, -1.0, 2.0), cameraOffset[0], cameraOffset[1], cameraOffset[2]))), 
                  toScreen(project(translate(translate(rotateY(endVertex, objectTheta), 2.5, -1.0, 2.0), cameraOffset[0], cameraOffset[1], cameraOffset[2]))));
-        */
+      */
       }
     }
+  }
+
+  private void drawLine(double[] v1, double[] v2) {
+    int x1 = (int) Math.round(v1[0]);
+    int y1 = (int) Math.round(v1[1]);
+    int x2 = (int) Math.round(v2[0]);
+    int y2 = (int) Math.round(v2[1]);
+    imageGraphics.drawLine(x1, y1, x2, y2);
   }
 
 

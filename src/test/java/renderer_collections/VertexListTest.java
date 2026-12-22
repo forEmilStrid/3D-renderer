@@ -49,24 +49,27 @@ public class VertexListTest {
     assertArrayEquals(new double[] {12.0, 13.0, 14.0}, vertexList.getAsVertex(output, 2));
   }
 
-  @Disabled
+
   @Test
   public void removingVertex() {
     vertexList.addVertex(1.0, 2.0, 3.0);
     vertexList.addVertex(9.0, 8.0, 7.0);
     double[] output = new double[3];;
-    assertArrayEquals(new double[] {9.0, 8.0, 7.0}, vertexList.removeVertex(0));
+    assertArrayEquals(new double[] {1.0, 2.0, 3.0}, vertexList.removeVertex(output, 0));
+    assertArrayEquals(new double[] {9.0, 8.0, 7.0}, vertexList.getAsVertex(output, 0));
   }
 
-  @Disabled
   @Test
   public void removingMultipleVertices() {
     vertexList.addVertex(1.0, 2.0, 3.0);
     vertexList.addVertex(9.0, 8.0, 7.0);
     vertexList.addVertex(12.0, 13.0, 14.0);
     double[] output = new double[3];
-    assertArrayEquals(new double[] {9.0, 8.0, 7.0}, vertexList.removeVertex(0));
-    assertArrayEquals(new double[] {12.0, 13.0, 14.0}, vertexList.removeVertex(0));
+    assertArrayEquals(new double[] {1.0, 2.0, 3.0}, vertexList.removeVertex(output, 0));
+    assertArrayEquals(new double[] {9.0, 8.0, 7.0}, vertexList.getAsVertex(output, 0));
+    assertArrayEquals(new double[] {9.0, 8.0, 7.0}, vertexList.removeVertex(output, 0));
+    assertArrayEquals(new double[] {12.0, 13.0, 14.0}, vertexList.getAsVertex(output, 0));
+    assertArrayEquals(new double[] {12.0, 13.0, 14.0}, vertexList.removeVertex(output, 0));
   }
 
 

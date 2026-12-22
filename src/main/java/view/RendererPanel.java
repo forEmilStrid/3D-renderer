@@ -159,7 +159,7 @@ public class RendererPanel extends JPanel {
   double[] toScreen(double[] v) {
     return new double[] {
       cx + v[0] * scale,
-      cx + v[1] * scale
+      cy + v[1] * scale
     };
   }
 
