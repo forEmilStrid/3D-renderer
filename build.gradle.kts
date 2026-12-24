@@ -1,5 +1,7 @@
 plugins {
-    java
+  java
+  application
+  kotlin("jvm") version "2.1.0"
 }
 
 repositories {
@@ -16,6 +18,10 @@ java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
+}
+
+application {
+    mainClass.set("view.Window")
 }
 
 tasks.named<Test>("test") {

@@ -10,7 +10,7 @@ import javax.swing.WindowConstants;
 
 public class Window {
 
-  public static void main() {
+  public static void main(String[] args) {
     EventQueue.invokeLater(new Runnable() {
       @Override
       public void run() {
