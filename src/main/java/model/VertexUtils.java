@@ -2,16 +2,18 @@ package model;
 
 public class VertexUtils {
 
-  public static void translate(double[] v, double dx, double dy, double dz) {
+  public static double[] translate(double[] v, double dx, double dy, double dz) {
     v[0] += dx;
     v[1] += dy;
     v[2] += dz;
+    return v;
   }
 
-  public static void rotateY(double[] v, double Theta) {
+  public static double[] rotateY(double[] v, double Theta) {
     double newX = Math.cos(Theta) * v[0] + Math.sin(Theta) * v[2];
     v[2] = Math.cos(Theta) * v[2] - Math.sin(Theta) * v[0];
     v[0] = newX;
+    return v;
   }
 
   public static double[] cross(double[] v1, double[] v2) {

@@ -2,6 +2,7 @@ package model;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,9 +12,7 @@ import renderer_collections.VertexList;
 
 public class RendererCanvas {
 
-  private static final double dotRadius = 3.0;
   private static final double cameraDistance = 3.0;
-  private static final double dObjectTheta = Math.PI / 100.0;
   private static final Color backGroundColor = Color.BLACK;
   private static final Color lineColor = Color.GREEN;
 
@@ -28,11 +27,26 @@ public class RendererCanvas {
   Graphics2D imageGraphics;
   double scale;
 
+  double[] beginVertex = new double[3];
+  double[] endVertex = new double[3];
+  double[] projBeginVertex = new double[2];
+  double[] projEndVertex = new double[2];
+
   private VertexList vertices = new VertexList();
   private List<int[]> faces = new ArrayList<>(); 
 
   public RendererCanvas(int width, int height) {
     renderImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+    imageGraphics = renderImage.createGraphics();
+    imageGraphics.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING, RenderingHints.VALUE_COLOR_RENDER_QUALITY);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_DITHERING, RenderingHints.VALUE_DITHER_ENABLE);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+    imageGraphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+
     scale = Math.min(width / 2.0, height / 2.0);
     cx = width / 2.0;
     cy = height / 2.0;
@@ -42,9 +56,25 @@ public class RendererCanvas {
     vertices.addVertex(x, y, z);
   }
 
+  public void addVertices(double[][] vertices) {
+    for (double[] v : vertices) {
+      addVertex(v[0], v[1], v[2]);
+    }
+  }
+
+  public void addFaces(int[][] faces) {
+    for (int[] f : faces) {
+      this.faces.add(f);
+    }
+  }
+
   public void addFace(int[] face) {
     faces.add(face);
   }
+
+  public BufferedImage getCanvasImage() {
+    return renderImage;
+  } 
 
   public void updateRendererImage() {
 
@@ -52,10 +82,6 @@ public class RendererCanvas {
     imageGraphics.fillRect(0, 0, renderImage.getWidth(), renderImage.getHeight());
     imageGraphics.setColor(lineColor);
 
-    double[] beginVertex = new double[3];
-    double[] endVertex = new double[3];
-    double[] projBeginVertex = new double[2];
-    double[] projEndVertex = new double[2];
     for (int[] f : faces) {
 
       for (int i = 0; i < f.length; i++) {
@@ -69,12 +95,7 @@ public class RendererCanvas {
         VertexUtils.toScreen(projEndVertex, cx, cy, scale);
 
         drawLine(projBeginVertex, projEndVertex);
-        /* 
-        drawLine(toScreen(project(translate(rotateY(beginVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))), toScreen(project(translate(rotateY(endVertex, objectTheta), cameraOffset[0], cameraOffset[1], cameraOffset[2]))));
-        
-        drawLine(toScreen(project(translate(translate(rotateY(beginVertex, objectTheta), 2.5, -1.0, 2.0), cameraOffset[0], cameraOffset[1], cameraOffset[2]))), 
-                 toScreen(project(translate(translate(rotateY(endVertex, objectTheta), 2.5, -1.0, 2.0), cameraOffset[0], cameraOffset[1], cameraOffset[2]))));
-      */
+      
       }
     }
   }
@@ -85,6 +106,10 @@ public class RendererCanvas {
     int x2 = (int) Math.round(v2[0]);
     int y2 = (int) Math.round(v2[1]);
     imageGraphics.drawLine(x1, y1, x2, y2);
+  }
+
+  public void translateCameraX(double d) {
+    cameraOffset[0] += d;
   }
 
 

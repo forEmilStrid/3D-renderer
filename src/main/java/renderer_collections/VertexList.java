@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 public class VertexList {
   private double[] vertexList = new double[3];
+  private double[] currVertex;
   private int currIndex = 0;
 
   public void addVertex(double x, double y, double z) {
