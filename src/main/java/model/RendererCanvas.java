@@ -12,15 +12,15 @@ import renderer_collections.VertexList;
 
 public class RendererCanvas {
 
-  private static final double cameraDistance = 3.0;
   private static final Color backGroundColor = Color.BLACK;
   private static final Color lineColor = Color.GREEN;
 
   double cx;
   double cy;
 
-  double objectTheta = 0.0;
-  double[] cameraOffset = {0.0, 0.0, 0.0};
+  double objectsTheta = 0.0;
+  double objectsdTheta = 0.05;
+  double[] cameraPos = {0.0, 0.0, 3.0};
   double camTheta = 0.0;
 
   BufferedImage renderImage;
@@ -88,8 +88,14 @@ public class RendererCanvas {
         vertices.getAsVertex(beginVertex, f[i]);
         vertices.getAsVertex(endVertex, f[(i+1) % f.length]);
 
-        VertexUtils.project(projBeginVertex, beginVertex, cameraDistance);
-        VertexUtils.project(projEndVertex, endVertex, cameraDistance);
+        VertexUtils.rotateY(beginVertex, objectsTheta);
+        VertexUtils.rotateY(endVertex, objectsTheta);
+
+        VertexUtils.hover(beginVertex, objectsTheta);
+        VertexUtils.hover(endVertex, objectsTheta);
+
+        VertexUtils.project(projBeginVertex, beginVertex, cameraPos);
+        VertexUtils.project(projEndVertex, endVertex, cameraPos);
 
         VertexUtils.toScreen(projBeginVertex, cx, cy, scale);
         VertexUtils.toScreen(projEndVertex, cx, cy, scale);
@@ -109,7 +115,19 @@ public class RendererCanvas {
   }
 
   public void translateCameraX(double d) {
-    cameraOffset[0] += d;
+    cameraPos[0] += d;
+  }
+
+  public void translateCameraY(double d) {
+    cameraPos[1] += d;
+  }
+
+  public void translateCameraZ(double d) {
+    cameraPos[2] += d;
+  }
+
+  public void rotateObjects() {
+    objectsTheta += objectsdTheta;
   }
 
 

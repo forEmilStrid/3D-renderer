@@ -1,6 +1,7 @@
 package view;
 
 import javax.swing.JFrame;
+import javax.swing.JList;
 import javax.swing.JPanel;
 
 import java.awt.BorderLayout;
@@ -25,9 +26,11 @@ public class Window {
 
 
     JPanel renderPanel = new RendererPanel(width, height);
+    VertexEditor vertexEditor = new VertexEditor();
 
 
     frame.setContentPane(panel);
+    //panel.add(vertexEditor);
     panel.add(renderPanel);
 
     frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

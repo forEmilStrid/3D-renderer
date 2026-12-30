@@ -52,9 +52,12 @@ public class RendererPanel extends JPanel {
   Timer timer = new Timer(1000/FPS, new ActionListener() {
     @Override
     public void actionPerformed(ActionEvent arg0) {
+      /* 
       for (Object3D obj : objects) {
         obj.updateState();
       }
+      */
+      canvas.rotateObjects();
       repaint();
     }
   });
@@ -93,6 +96,18 @@ public class RendererPanel extends JPanel {
             break;
           case KeyEvent.VK_D:
             canvas.translateCameraX(-0.1);
+            break;
+          case KeyEvent.VK_W:
+            canvas.translateCameraZ(-0.1);
+            break;
+          case KeyEvent.VK_S:
+            canvas.translateCameraZ(0.1);
+            break;
+          case KeyEvent.VK_SPACE:
+            canvas.translateCameraY(0.1);
+            break;
+          case KeyEvent.VK_SHIFT:
+            canvas.translateCameraY(-0.1);
             break;
           default:
             break;

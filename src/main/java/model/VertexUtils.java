@@ -9,6 +9,11 @@ public class VertexUtils {
     return v;
   }
 
+  public static double[] hover(double[] v, double Theta) {
+    v[1] += Math.sin(Theta); 
+    return v;
+  }
+
   public static double[] rotateY(double[] v, double Theta) {
     double newX = Math.cos(Theta) * v[0] + Math.sin(Theta) * v[2];
     v[2] = Math.cos(Theta) * v[2] - Math.sin(Theta) * v[0];
@@ -24,10 +29,10 @@ public class VertexUtils {
     };
   }
 
-  public static double[] project(double[] projectOn, double[] v, double distance) {
-    double camZ = v[2] + distance;
-    projectOn[0] = v[0] / camZ;
-    projectOn[1] = v[1] / camZ;
+  public static double[] project(double[] projectOn, double[] v, double[] cameraPos) {
+    double camZ = v[2] + cameraPos[2];
+    projectOn[0] = (v[0] + cameraPos[0]) / camZ;
+    projectOn[1] = (v[1] + cameraPos[1]) / camZ;
     return projectOn;
   }
 
